@@ -4,6 +4,6 @@ return {
     'nvim-lua/plenary.nvim',
   },
   -- only pick the first 3 cities
-  opts = { cities = { 'Prague', 'Vrchlabi', 'Brno' } },
+  opts = { cities = { 'Prague', 'Vrchlabi' } },
   cmd = 'Weather', -- Optional Lazy Loading
 }
