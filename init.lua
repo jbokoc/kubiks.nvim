@@ -638,7 +638,35 @@ require('lazy').setup({
       local servers = {
         -- clangd = {},
         gopls = {},
-        pyright = {},
+        pyright = {
+          root_dir = function(fname)
+            local util = require 'lspconfig.util'
+            -- Prioritize subfolder python roots (like backend/) over git root
+            local root = util.root_pattern(
+              'pyproject.toml',
+              'setup.py',
+              'setup.cfg',
+              'requirements.txt',
+              'Pipfile',
+              'pyrightconfig.json',
+              '.venv',
+              'venv'
+            )(fname)
+            return root or util.find_git_ancestor(fname) or util.path.dirname(fname)
+          end,
+          settings = {
+            python = {
+              analysis = {
+                autoSearchPaths = true,
+                useLibraryCodeForTypes = true,
+                diagnosticMode = 'workspace',
+                autoImportCompletions = true,
+                typeCheckingMode = 'basic',
+                extraPaths = { 'backend', 'backend/src', 'src' },
+              },
+            },
+          },
+        },
         -- terrafrom_ls = {},
         terraform_ls = {},
         -- djlib_ls = {},
@@ -778,6 +806,7 @@ require('lazy').setup({
       --  into multiple repos for maintenance purposes.
       'hrsh7th/cmp-nvim-lsp',
       'hrsh7th/cmp-path',
+      'hrsh7th/cmp-buffer',
     },
     config = function()
       -- See `:help cmp`
@@ -854,6 +883,7 @@ require('lazy').setup({
           { name = 'nvim_lsp' },
           { name = 'luasnip' },
           { name = 'path' },
+          { name = 'buffer' },
         },
       }
 
@@ -929,6 +959,19 @@ require('lazy').setup({
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
     main = 'nvim-treesitter.configs', -- Sets main module to use for opts
+    init = function()
+      -- Compatibility shim for Neovim 0.11+ (captures in match return a table of nodes)
+      local orig_get_node_text = vim.treesitter.get_node_text
+      vim.treesitter.get_node_text = function(node, source, opts)
+        if type(node) == 'table' and not getmetatable(node) then
+          node = node[1]
+        end
+        if not node then
+          return ''
+        end
+        return orig_get_node_text(node, source, opts)
+      end
+    end,
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
     opts = {
       ensure_installed = { 'python', 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'query', 'vim', 'vimdoc' }, -- 'markdown', 'markdown_inline',

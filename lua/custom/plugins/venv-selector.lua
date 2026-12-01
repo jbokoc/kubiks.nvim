@@ -5,13 +5,20 @@ return {
     'nvim-telescope/telescope.nvim',
     'mfussenegger/nvim-dap-python',
   },
-  branch = "regexp",
-  cmd = "VenvSelect",
+  branch = 'regexp',
+  ft = 'python',
+  cmd = { 'VenvSelect', 'VenvSelectCached' },
   opts = {
-    -- The regexp branch does not require 'fd' and detects environments natively!
+    options = {
+      enable_cached_venvs = true,
+      cached_venv_automatic_activation = true,
+      activate_venv_in_terminal = true,
+      set_environment_variables = true,
+      notify_user_on_venv_activation = true,
+    },
   },
   keys = {
-    { "<leader>vs", "<cmd>VenvSelect<cr>", desc = "Select VirtualEnv" },
-    { "<leader>vc", "<cmd>VenvSelectCached<cr>", desc = "Select Cached VirtualEnv" },
+    { '<leader>vs', '<cmd>VenvSelect<cr>', desc = 'Select VirtualEnv' },
+    { '<leader>vc', '<cmd>VenvSelectCached<cr>', desc = 'Select Cached VirtualEnv' },
   },
 }
