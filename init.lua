@@ -638,7 +638,7 @@ require('lazy').setup({
       local servers = {
         -- clangd = {},
         gopls = {},
-        pyright = {
+        basedpyright = {
           root_dir = function(fname)
             local util = require 'lspconfig.util'
             -- Prioritize subfolder python roots (like backend/) over git root
@@ -655,10 +655,9 @@ require('lazy').setup({
             return root or util.find_git_ancestor(fname) or util.path.dirname(fname)
           end,
           settings = {
-            python = {
+            basedpyright = {
               analysis = {
                 autoSearchPaths = true,
-                useLibraryCodeForTypes = true,
                 diagnosticMode = 'workspace',
                 autoImportCompletions = true,
                 typeCheckingMode = 'basic',

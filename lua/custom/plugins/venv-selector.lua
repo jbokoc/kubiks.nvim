@@ -5,7 +5,6 @@ return {
     'nvim-telescope/telescope.nvim',
     'mfussenegger/nvim-dap-python',
   },
-  branch = 'regexp',
   ft = 'python',
   cmd = { 'VenvSelect', 'VenvSelectCached' },
   opts = {
